@@ -30,24 +30,24 @@ async function main() {
 
   if (!command || command === 'help' || command === '--help') {
     console.log(`
-nativtongue — translation sync CLI
+  🌍 nativtongue
 
-Commands:
-  init <locales...>    Set up nativtongue in your project
-                       Example: nativtongue init fr es de
+  Write code. We handle the translations.
 
-  sync [options]       Extract keys and update translation files
-    --translate        Auto-fill missing translations
-    --prune            Remove stale keys from translation files
+  Commands:
+    🚀 init fr es de       Set up + extract + translate in one shot
+    🔍 sync                Extract keys from your source files
+    🤖 sync --translate    Auto-translate missing keys via Claude
+    🧹 sync --prune        Clean out keys no longer in your code
 
-Translation uses your local Claude Code installation (no API key needed).
+  Powered by Claude Code ✨
 `)
     return
   }
 
   if (command === 'init') {
     const locales = process.argv.slice(3).filter(a => !a.startsWith('-'))
-    init(locales)
+    await init(locales)
     return
   }
 

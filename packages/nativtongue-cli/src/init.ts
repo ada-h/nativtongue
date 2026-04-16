@@ -1,5 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { sync } from './sync.js'
+import { createClaudeCliProvider } from './translate-provider.js'
 
 const VITE_CONFIG_NAMES = [
   'vite.config.ts',
@@ -8,7 +10,7 @@ const VITE_CONFIG_NAMES = [
   'vite.config.mjs',
 ]
 
-export function init(locales: string[]) {
+export async function init(locales: string[]) {
   const cwd = process.cwd()
 
   if (locales.length === 0) {
@@ -41,7 +43,6 @@ export function init(locales: string[]) {
     if (source.includes('tongueSync')) {
       console.log('[nativtongue] Vite config already has tongueSync plugin, skipping')
     } else {
-      // add import
       const importLine = "import { tongueSync } from 'nativtongue-cli/sync'\n"
       const lastImportIdx = source.lastIndexOf('\nimport ')
       if (lastImportIdx !== -1) {
@@ -51,7 +52,6 @@ export function init(locales: string[]) {
         source = importLine + source
       }
 
-      // add to plugins array
       const pluginsMatch = source.match(/plugins\s*:\s*\[/)
       if (pluginsMatch && pluginsMatch.index !== undefined) {
         const insertAt = pluginsMatch.index + pluginsMatch[0].length
@@ -80,16 +80,25 @@ export function init(locales: string[]) {
     console.log('[nativtongue] Created .gitignore')
   }
 
+  // 5. extract keys and translate
+  const srcDir = path.resolve(cwd, './src')
+  console.log('\n[nativtongue] Extracting and translating...')
+  await sync({
+    srcDir,
+    i18nDir,
+    locales,
+    provider: createClaudeCliProvider(),
+  })
+
   console.log(`
-Done! Next steps:
-  1. Wrap your root component:
+Done! Wrap your root component:
 
-     import { TranslationProvider } from 'nativtongue'
+  import { TranslationProvider } from 'nativtongue'
 
-     <TranslationProvider defaultLocale="en">
-       <App />
-     </TranslationProvider>
+  <TranslationProvider defaultLocale="en">
+    <App />
+  </TranslationProvider>
 
-  2. Start your dev server — translations sync automatically.
+Start your dev server — translations sync automatically on save.
 `)
 }

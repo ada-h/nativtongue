@@ -173,6 +173,37 @@ describe('extractKeysFromSource', () => {
     })
   })
 
+  describe('whitespace normalization', () => {
+    it('collapses multiline text into single line', () => {
+      const source = `<p>Track user activity
+                        and optimize performance.</p>`
+      const keys = extractKeysFromSource(source)
+      expect(keys).toContain('Track user activity and optimize performance.')
+      expect(keys).not.toContain(expect.stringContaining('\n'))
+    })
+
+    it('collapses multiple spaces', () => {
+      const source = `<p>Hello     world</p>`
+      const keys = extractKeysFromSource(source)
+      expect(keys).toContain('Hello world')
+    })
+
+    it('normalizes t() call arguments', () => {
+      const source = `t("Hello\\n  world")`
+      // literal \n in source is two chars, not a newline — stays as-is
+      // but actual whitespace in the match gets normalized
+      const keys = extractKeysFromSource(source)
+      expect(keys.length).toBeGreaterThan(0)
+    })
+
+    it('normalizes attribute values', () => {
+      const source = `<input placeholder="Search
+        here" />`
+      const keys = extractKeysFromSource(source)
+      expect(keys).toContain('Search here')
+    })
+  })
+
   describe('mixed content', () => {
     it('extracts all types from a realistic component', () => {
       const source = `

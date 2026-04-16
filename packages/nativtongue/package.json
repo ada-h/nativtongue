@@ -3,6 +3,15 @@
   "version": "0.0.1",
   "description": "Zero boilerplate i18n for React",
   "license": "MIT",
+  "author": "Adah",
+  "keywords": ["i18n", "internationalization", "translation", "react", "localization", "l10n"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ada-h/nativtongue",
+    "directory": "packages/nativtongue"
+  },
+  "homepage": "https://github.com/ada-h/nativtongue",
+  "bugs": "https://github.com/ada-h/nativtongue/issues",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

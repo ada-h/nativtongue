@@ -22,6 +22,10 @@ const ATTR_RE = /(?:aria-label|placeholder|title|alt)=["']([^"']+)["']/g
 const SCOPE_RE = /<TranslationScope\s+context=["']([^"']+)["']\s*>/g
 const SCOPE_CLOSE_RE = /<\/TranslationScope>/g
 
+function normalizeWhitespace(s: string): string {
+  return s.replace(/\s+/g, ' ').trim()
+}
+
 function isTranslatableText(text: string): boolean {
   if (!text || text.length < 2) return false
   if (text.includes('${')) return false
@@ -62,19 +66,19 @@ export function extractKeysFromSource(source: string): string[] {
 
   // top-level extraction — skip anything inside a scope region
   for (const match of source.matchAll(T_FUNCTION_RE)) {
-    if (!isInScope(match.index!)) keys.add(match[1])
+    if (!isInScope(match.index!)) keys.add(normalizeWhitespace(match[1]))
   }
 
   for (const match of source.matchAll(JSX_TEXT_RE)) {
     if (!isInScope(match.index!)) {
-      const text = match[2].trim()
+      const text = normalizeWhitespace(match[2])
       if (isTranslatableText(text)) keys.add(text)
     }
   }
 
   for (const match of source.matchAll(ATTR_RE)) {
     if (!isInScope(match.index!)) {
-      const text = match[1].trim()
+      const text = normalizeWhitespace(match[1])
       if (isTranslatableText(text)) keys.add(text)
     }
   }
@@ -84,16 +88,16 @@ export function extractKeysFromSource(source: string): string[] {
     const region = source.slice(start, end)
 
     for (const match of region.matchAll(T_FUNCTION_RE)) {
-      keys.add(`${scope}::${match[1]}`)
+      keys.add(`${scope}::${normalizeWhitespace(match[1])}`)
     }
     for (const match of region.matchAll(JSX_TEXT_RE)) {
-      const text = match[2].trim()
+      const text = normalizeWhitespace(match[2])
       if (isTranslatableText(text)) {
         keys.add(`${scope}::${text}`)
       }
     }
     for (const match of region.matchAll(ATTR_RE)) {
-      const text = match[1].trim()
+      const text = normalizeWhitespace(match[1])
       if (isTranslatableText(text)) {
         keys.add(`${scope}::${text}`)
       }
