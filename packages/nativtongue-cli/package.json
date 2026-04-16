@@ -1,6 +1,6 @@
 {
   "name": "nativtongue-cli",
-  "version": "0.0.2",
+  "version": "0.0.4",
   "description": "CLI and dev tooling for nativtongue — extract, sync, and translate",
   "license": "MIT",
   "author": "Adah",
