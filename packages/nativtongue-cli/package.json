@@ -1,0 +1,37 @@
+{
+  "name": "nativtongue-cli",
+  "version": "0.0.1",
+  "description": "CLI and dev tooling for nativtongue — extract, sync, and translate",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/cli.js",
+  "exports": {
+    ".": "./dist/cli.js",
+    "./sync": {
+      "types": "./dist/tongue-sync.d.ts",
+      "import": "./dist/tongue-sync.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "nativtongue": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsup src/cli.ts src/tongue-sync.ts --format esm --dts --external vite",
+    "dev": "tsup src/cli.ts src/tongue-sync.ts --format esm --dts --external vite --watch",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "glob": "^11.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.12.2",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.8",
+    "vitest": "^4.1.4"
+  },
+  "packageManager": "pnpm@10.33.0"
+}

@@ -1,0 +1,5 @@
+{
+  "srcDir": "./src",
+  "i18nDir": "./public/i18n",
+  "locales": ["fr", "es"]
+}
