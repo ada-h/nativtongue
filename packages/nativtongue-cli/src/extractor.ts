@@ -15,6 +15,9 @@ const T_FUNCTION_RE = /\bt\(\s*["']([^"']+)["']\s*\)/g
 const JSX_TEXT_RE =
   /<(h[1-6]|p|span|div|li|td|th|label|a|strong|em)(?:\s[^>]*)?>([^<{]+?)<\/\1>/gs
 
+// button text — match text between the last > and </button>, excluding JS artifacts
+const BUTTON_TEXT_RE = />([^<{}>)]+)<\/button>/gs
+
 // translatable JSX attributes
 const ATTR_RE = /(?:aria-label|placeholder|title|alt)=["']([^"']+)["']/g
 
@@ -76,6 +79,13 @@ export function extractKeysFromSource(source: string): string[] {
     }
   }
 
+  for (const match of source.matchAll(BUTTON_TEXT_RE)) {
+    if (!isInScope(match.index!)) {
+      const text = normalizeWhitespace(match[1])
+      if (isTranslatableText(text)) keys.add(text)
+    }
+  }
+
   for (const match of source.matchAll(ATTR_RE)) {
     if (!isInScope(match.index!)) {
       const text = normalizeWhitespace(match[1])
@@ -92,6 +102,12 @@ export function extractKeysFromSource(source: string): string[] {
     }
     for (const match of region.matchAll(JSX_TEXT_RE)) {
       const text = normalizeWhitespace(match[2])
+      if (isTranslatableText(text)) {
+        keys.add(`${scope}::${text}`)
+      }
+    }
+    for (const match of region.matchAll(BUTTON_TEXT_RE)) {
+      const text = normalizeWhitespace(match[1])
       if (isTranslatableText(text)) {
         keys.add(`${scope}::${text}`)
       }

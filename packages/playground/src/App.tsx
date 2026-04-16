@@ -106,28 +106,17 @@ function AttributeDemo() {
 }
 
 function DynamicDemo() {
-  const [messages, setMessages] = useState<string[]>([])
-
-  const addMessage = () => {
-    const texts = [
-      'This message was added dynamically',
-      'The MutationObserver caught this one',
-      'Translation happens instantly',
-    ]
-    setMessages(prev => [...prev, texts[prev.length % texts.length]])
-  }
+  const [count, setCount] = useState(0)
 
   return (
     <section className="demo-section">
       <h2>Dynamic content</h2>
       <p className="section-desc">Content added after initial render is translated on the fly.</p>
-      <button className="demo-btn" onClick={addMessage}>Add dynamic content</button>
+      <button className="demo-btn" onClick={() => setCount(c => c + 1)}>Add dynamic content</button>
       <div className="dynamic-messages">
-        {messages.map((msg, i) => (
-          <div key={i} className="message-bubble">
-            <p>{msg}</p>
-          </div>
-        ))}
+        {count >= 1 && <div className="message-bubble"><p>This message was added dynamically</p></div>}
+        {count >= 2 && <div className="message-bubble"><p>The MutationObserver caught this one</p></div>}
+        {count >= 3 && <div className="message-bubble"><p>Translation happens instantly</p></div>}
       </div>
     </section>
   )

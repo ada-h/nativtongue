@@ -136,6 +136,7 @@ export function TranslationProvider({
   fetchRef.current = fetchTranslations
   const reportedMissing = useRef(new Set<string>())
   const loadIdRef = useRef(0)
+  const hasLoadedOnce = useRef(false)
 
   const applyTranslations = useCallback(
     (root: HTMLElement, map: TranslationMap) => {
@@ -149,10 +150,12 @@ export function TranslationProvider({
       if (targetLocale === sourceLocale) {
         setTranslations({})
         setLoading(false)
+        hasLoadedOnce.current = true
         return
       }
 
-      setLoading(true)
+      // only show fallback on initial load, not on locale switches
+      if (!hasLoadedOnce.current) setLoading(true)
       const id = ++loadIdRef.current
       try {
         const response = await fetchRef.current(targetLocale)
@@ -169,7 +172,10 @@ export function TranslationProvider({
         )
         setTranslations({})
       } finally {
-        if (id === loadIdRef.current) setLoading(false)
+        if (id === loadIdRef.current) {
+          setLoading(false)
+          hasLoadedOnce.current = true
+        }
       }
     },
     [sourceLocale]
