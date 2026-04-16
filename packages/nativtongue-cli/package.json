@@ -1,10 +1,17 @@
 {
   "name": "nativtongue-cli",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "CLI and dev tooling for nativtongue — extract, sync, and translate",
   "license": "MIT",
   "author": "Adah",
-  "keywords": ["i18n", "internationalization", "translation", "cli", "vite-plugin", "claude"],
+  "keywords": [
+    "i18n",
+    "internationalization",
+    "translation",
+    "cli",
+    "vite-plugin",
+    "claude"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/ada-h/nativtongue",

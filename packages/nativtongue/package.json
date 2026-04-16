@@ -1,10 +1,17 @@
 {
   "name": "nativtongue",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Zero boilerplate i18n for React",
   "license": "MIT",
   "author": "Adah",
-  "keywords": ["i18n", "internationalization", "translation", "react", "localization", "l10n"],
+  "keywords": [
+    "i18n",
+    "internationalization",
+    "translation",
+    "react",
+    "localization",
+    "l10n"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/ada-h/nativtongue",

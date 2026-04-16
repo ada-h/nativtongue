@@ -1,85 +1,160 @@
 import { useState } from 'react'
 import { TranslationProvider, TranslationScope, useTranslation } from 'nativtongue'
+import './App.css'
 
 function LanguagePicker() {
   const { locale, setLocale } = useTranslation()
+  const languages = [
+    { code: 'en', flag: '🇬🇧', name: 'English' },
+    { code: 'fr', flag: '🇫🇷', name: 'French' },
+    { code: 'es', flag: '🇪🇸', name: 'Spanish' },
+  ]
+
   return (
-    <select value={locale} onChange={e => setLocale(e.target.value)}>
-      <option value="en">English</option>
-      <option value="fr">French</option>
-      <option value="es">Spanish</option>
-    </select>
+    <div className="language-picker">
+      {languages.map(lang => (
+        <button
+          key={lang.code}
+          className={`lang-btn ${locale === lang.code ? 'active' : ''}`}
+          onClick={() => setLocale(lang.code)}
+          title={lang.name}
+        >
+          <span className="flag">{lang.flag}</span>
+          <span className="lang-name">{lang.name}</span>
+        </button>
+      ))}
+    </div>
   )
 }
 
-function AutomaticTranslation() {
+function Hero() {
   return (
-    <section>
+    <section className="hero">
+      <h1>Welcome to nativtongue</h1>
+      <p>Zero boilerplate i18n for React. Just write your UI — translations happen automatically.</p>
+    </section>
+  )
+}
+
+function FeatureCard({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="card">
+      <h3>{title}</h3>
+      {children}
+    </div>
+  )
+}
+
+function AutomaticDemo() {
+  return (
+    <section className="demo-section">
       <h2>Automatic translation</h2>
-      <p>Plain JSX text is translated automatically via the DOM walker.</p>
-      <p>No wrappers, no function calls, just write text.</p>
+      <p className="section-desc">Plain JSX text is translated automatically. No wrappers, no function calls.</p>
+      <div className="card-grid">
+        <FeatureCard title="Getting started">
+          <p>Install the package and wrap your app. That's it.</p>
+        </FeatureCard>
+        <FeatureCard title="How it works">
+          <p>A DOM walker finds every text node and translates it using your locale files.</p>
+        </FeatureCard>
+        <FeatureCard title="Dynamic content">
+          <p>New content added after render is picked up automatically by a MutationObserver.</p>
+        </FeatureCard>
+      </div>
     </section>
   )
 }
 
-function ScopedTranslation() {
+function ScopedDemo() {
   return (
-    <section>
-      <h2>Scoped translation</h2>
-      <p>The same word can translate differently depending on context.</p>
-      <TranslationScope context="navigation">
-        <p>Back</p>
-      </TranslationScope>
-      <TranslationScope context="body">
-        <p>Back</p>
-      </TranslationScope>
-      <p>Back</p>
+    <section className="demo-section">
+      <h2>Context-aware translation</h2>
+      <p className="section-desc">The same word translates differently depending on context.</p>
+      <div className="scope-demo">
+        <div className="scope-item">
+          <span className="scope-label">navigation</span>
+          <TranslationScope context="navigation">
+            <span className="scope-value">Back</span>
+          </TranslationScope>
+        </div>
+        <div className="scope-item">
+          <span className="scope-label">body</span>
+          <TranslationScope context="body">
+            <span className="scope-value">Back</span>
+          </TranslationScope>
+        </div>
+        <div className="scope-item">
+          <span className="scope-label">default</span>
+          <span className="scope-value">Back</span>
+        </div>
+      </div>
     </section>
   )
 }
 
-function AttributeTranslation() {
+function AttributeDemo() {
   return (
-    <section>
+    <section className="demo-section">
       <h2>Attribute translation</h2>
-      <p>Attributes like aria-label, placeholder, title, and alt are translated automatically.</p>
-      <button aria-label="Submit form">Submit</button>
-      <input placeholder="Search..." />
+      <p className="section-desc">Attributes like placeholder, aria-label, and title are translated too.</p>
+      <div className="attribute-demo">
+        <input className="demo-input" placeholder="Search for anything..." />
+        <button className="demo-btn" aria-label="Submit your search" title="Click to submit">Submit</button>
+      </div>
     </section>
   )
 }
 
-function DynamicContent() {
-  const [message, setMessage] = useState<string | null>(null)
+function DynamicDemo() {
+  const [messages, setMessages] = useState<string[]>([])
+
+  const addMessage = () => {
+    const texts = [
+      'This message was added dynamically',
+      'The MutationObserver caught this one',
+      'Translation happens instantly',
+    ]
+    setMessages(prev => [...prev, texts[prev.length % texts.length]])
+  }
 
   return (
-    <section>
+    <section className="demo-section">
       <h2>Dynamic content</h2>
-      <p>Content added after initial render is picked up by the MutationObserver.</p>
-      <button onClick={() => setMessage('This text was added dynamically')}>
-        Load dynamic content
-      </button>
-      {message && <p>{message}</p>}
+      <p className="section-desc">Content added after initial render is translated on the fly.</p>
+      <button className="demo-btn" onClick={addMessage}>Add dynamic content</button>
+      <div className="dynamic-messages">
+        {messages.map((msg, i) => (
+          <div key={i} className="message-bubble">
+            <p>{msg}</p>
+          </div>
+        ))}
+      </div>
     </section>
   )
 }
 
 export default function App() {
   return (
-    <TranslationProvider defaultLocale="en" fallback={<p>Loading...</p>}>
-      <header>
-        <h1>nativtongue playground</h1>
-        <h2> new text</h2>
-        <div> Text in div</div>
-        <LanguagePicker />
-      </header>
+    <TranslationProvider defaultLocale="en" fallback={<div className="loading">Loading translations...</div>}>
+      <div className="app">
+        <nav className="topbar">
+          <div className="logo">nativtongue</div>
+          <LanguagePicker />
+        </nav>
 
-      <main>
-        <AutomaticTranslation />
-        <ScopedTranslation />
-        <AttributeTranslation />
-        <DynamicContent />
-      </main>
+        <Hero />
+
+        <main className="content">
+          <AutomaticDemo />
+          <ScopedDemo />
+          <AttributeDemo />
+          <DynamicDemo />
+        </main>
+
+        <footer>
+          <p>Built with nativtongue. Translations powered by Claude.</p>
+        </footer>
+      </div>
     </TranslationProvider>
   )
 }
